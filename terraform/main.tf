@@ -42,9 +42,13 @@ resource "azurerm_automation_schedule" "daily" {
   automation_account_name = azurerm_automation_account.main.name
   frequency               = "Day"
   interval                = 1
-  start_time              = var.schedule_start_time
+  start_time              = var.schedule_start_time != "" ? var.schedule_start_time : timeadd(timestamp(), "24h")
   timezone                = var.schedule_timezone
   description             = "Daily run: delete Retention=daily and untagged resources (skip DoNotDelete)"
+
+  lifecycle {
+    ignore_changes = [start_time]
+  }
 }
 
 resource "azurerm_automation_job_schedule" "link" {

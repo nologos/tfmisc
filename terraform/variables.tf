@@ -36,6 +36,6 @@ variable "schedule_timezone" {
 
 variable "schedule_start_time" {
   type        = string
-  default     = "2025-12-31T02:00:00Z"
-  description = "First run time for the daily schedule (ISO8601); must be in the future at first apply"
+  default     = ""
+  description = "First run time for the daily schedule (ISO8601); must be at least 5m in the future at apply. Empty = 24h from apply."
 }
