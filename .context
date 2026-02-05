@@ -1,8 +1,25 @@
-this is a repo for tools to query azure cloud resources
-it is using az login to authenticate
-it can leverage terraform.exe located in same folder
+# !important EVERYTHING MUST HAVE A RETENTION TAG
+# Azure Query
 
-all output needs to be returned in presentable json
-qury language does not matter but the queries might be called from a web ui using js
-keep dependancies to the minimum
+Tools to query Azure cloud resources. Output is always presentable JSON.
 
+## Auth
+- Uses `az login` (Azure CLI). Caller must be logged in before running queries.
+
+## Runtime
+- Can leverage `terraform.exe` in the same folder when needed.
+- Query language is flexible; queries may be invoked from a web UI (JS).
+
+## Constraints
+- Minimal dependencies.
+- All results: valid, formatted JSON.
+
+## Layout
+- Sample queries in `scripts/`; invoke with node or from JS (e.g. child_process).
+- `scripts/runbook-delete-daily-resources.ps1`: Azure Automation runbook; create runbook + daily schedule in Automation account.
+- `scripts/add-runbook.js`: Creates automation account + runbook + optional daily schedule in Azure (run with `az login`). Alternative to Terraform.
+- `terraform/`: IaC for automation account + runbook + daily schedule. Run `terraform -chdir=terraform init` then `terraform -chdir=terraform apply`. Set `schedule_start_time` (e.g. `-var='schedule_start_time=2025-02-07T02:00:00Z'`) so first run is in the future.
+
+##
+all created resources should have a retention tag
+anything lab related should have "daily" indicating it should be removed daily
