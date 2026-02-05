@@ -1,7 +1,8 @@
 # Azure Automation Runbook: delete resources with Retention=daily or no tags (skip DoNotDelete).
-# Aligns with policy: everything must have a retention tag; lab/daily gets removed daily.
-
+# Uses Automation account system-assigned managed identity (no Run As).
 $ErrorActionPreference = "Continue"
+
+Connect-AzAccount -Identity | Out-Null
 
 $all = Get-AzResource
 $toDelete = $all | Where-Object {

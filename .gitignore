@@ -1,9 +1,19 @@
 terraform.exe
 
-# Terraform
-terraform/.terraform/
-terraform/.terraform.lock.hcl
-terraform/*.tfstate
-terraform/*.tfstate.*
-terraform/*.tfvars
-!terraform/*.tfvars.example
+# Terraform (each tf-* folder has its own state)
+tf-runbooks/.terraform/
+tf-runbooks/.terraform.lock.hcl
+tf-runbooks/*.tfstate
+tf-runbooks/*.tfstate.*
+tf-vpn/.terraform/
+tf-vpn/.terraform.lock.hcl
+tf-vpn/*.tfstate
+tf-vpn/*.tfstate.*
+tf-rds/.terraform/
+tf-rds/.terraform.lock.hcl
+tf-rds/*.tfstate
+tf-rds/*.tfstate.*
+tf-static-web/.terraform/
+tf-static-web/.terraform.lock.hcl
+tf-static-web/*.tfstate
+tf-static-web/*.tfstate.*
