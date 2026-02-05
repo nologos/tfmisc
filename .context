@@ -1,0 +1,8 @@
+this is a repo for tools to query azure cloud resources
+it is using az login to authenticate
+it can leverage terraform.exe located in same folder
+
+all output needs to be returned in presentable json
+qury language does not matter but the queries might be called from a web ui using js
+keep dependancies to the minimum
+
