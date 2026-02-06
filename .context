@@ -16,9 +16,9 @@ Tools to query Azure cloud resources. Output is always presentable JSON.
 
 ## Layout
 - Sample queries in `scripts/`; invoke with node or from JS (e.g. child_process).
-- `scripts/runbook-delete-daily-resources.ps1`: Azure Automation runbook; create runbook + daily schedule in Automation account.
-- `scripts/add-runbook.js`: Creates automation account + runbook + optional daily schedule in Azure (run with `az login`). Alternative to Terraform.
-- **Terraform stacks** (one folder per stack at repo root): `tf-runbooks/`, `tf-vpn/`, `tf-rds/`, `tf-static-web/`. Each has its own state. Run `terraform -chdir=tf-<name> init` then `apply`.
+- **Terraform stacks** (one folder per stack at repo root): `tf-vpn/`, `tf-rds/`, `tf-static-web/`, `tf-cleanup/`, `tf-policies/`. Each has its own state. Run `terraform -chdir=tf-<name> init` then `apply`.
+- **tf-cleanup**: Deploys an Azure Automation Account + daily-scheduled PowerShell runbook that deletes resource groups with no tags or Retention=daily. Skips DoNotDelete=true.
+- **tf-policies**: Custom Azure Policy requiring a Retention tag on all resource groups (effect: Deny or Audit, default Deny).
 
 ##
 all created resources should have a retention tag
