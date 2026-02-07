@@ -24,7 +24,7 @@ $toDelete = $resourceGroups | Where-Object {
     if (-not $tags.ContainsKey("Retention")) { return $true }
     if ($tags["Retention"] -eq "daily") { return $true }
     if (($tags["Retention"] -eq "monthly") -and ((Get-Date).Day -eq 1)) { return $true }
-    # if ($tags["Retention"] -eq "keep") {return $false}
+    if ($tags["Retention"] -eq "keep") {return $false}
     if ($tags["Retention"] -eq "free") { return $false }
     if ($tags["Retention"] -eq "donotdelete") { return $false }
     return $true

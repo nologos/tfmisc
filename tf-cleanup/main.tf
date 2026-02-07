@@ -18,7 +18,7 @@ data "azurerm_subscription" "current" {}
 resource "azurerm_resource_group" "cleanup" {
   name     = var.resource_group_name
   location = var.location
-  tags     = { Retention = "keep" }
+  tags     = { Retention = "donotdelete" }
 }
 
 # --- Automation Account -------------------------------------------------------
@@ -28,7 +28,7 @@ resource "azurerm_automation_account" "cleanup" {
   location            = azurerm_resource_group.cleanup.location
   resource_group_name = azurerm_resource_group.cleanup.name
   sku_name            = "Basic"
-  tags                = { Retention = "keep" }
+  tags                = { Retention = "donotdelete" }
 
   identity {
     type = "SystemAssigned"
@@ -53,7 +53,7 @@ resource "azurerm_automation_runbook" "delete_daily" {
   log_verbose             = false
   log_progress            = true
   runbook_type            = "PowerShell"
-  tags                    = { Retention = "keep" }
+  tags                    = { Retention = "donotdelete" }
 
   content = file("${path.module}/Delete-DailyResources.ps1")
 }

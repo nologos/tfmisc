@@ -30,7 +30,7 @@ resource "azurerm_subscription_policy_assignment" "retention_tag" {
 
   parameters = jsonencode({
     tagName = {
-      value = var.retention_tag_name
+      value = "Retention"
     }
   })
 
