@@ -3,10 +3,9 @@
   Deletes entire resource groups that either:
     - have no tags at all, OR
     - have Retention = "daily"
-  Skips resource groups tagged DoNotDelete = true.
 #>
-
 # Authenticate: managed identity in Azure Automation, interactive when run locally
+
 if ($env:AZUREPS_HOST_ENVIRONMENT) {
     Connect-AzAccount -Identity | Out-Null
 }
