@@ -13,18 +13,19 @@ provider "azurerm" {
 
 data "azurerm_subscription" "current" {}
 
+
 # --- Resource Group -----------------------------------------------------------
 
 resource "azurerm_resource_group" "cleanup" {
-  name     = var.resource_group_name
-  location = var.location
+  name     = "cleanup-rg"
+  location = "eastus"
   tags     = { Retention = "donotdelete" }
 }
 
 # --- Automation Account -------------------------------------------------------
 
 resource "azurerm_automation_account" "cleanup" {
-  name                = var.automation_account_name
+  name                = "cleanup-automation"
   location            = azurerm_resource_group.cleanup.location
   resource_group_name = azurerm_resource_group.cleanup.name
   sku_name            = "Basic"
@@ -66,8 +67,8 @@ resource "azurerm_automation_schedule" "daily" {
   automation_account_name = azurerm_automation_account.cleanup.name
   frequency               = "Day"
   interval                = 1
-  timezone                = var.schedule_timezone
-  start_time              = formatdate("YYYY-MM-DD'T'${var.schedule_time}+00:00", timeadd(timestamp(), "24h"))
+  timezone                = "UTC"
+  start_time              = formatdate("YYYY-MM-DD'T'02:00:00+00:00", timeadd(timestamp(), "24h"))
   description             = "Runs daily resource cleanup"
 
   lifecycle {
