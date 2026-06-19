@@ -26,7 +26,7 @@ resource "azurerm_subscription_policy_assignment" "retention_tag" {
   subscription_id      = data.azurerm_subscription.current.id
   policy_definition_id = data.azurerm_policy_definition.require_tag_on_rg.id
   display_name         = "Require Retention tag on resource groups"
-  description         = "All resource groups must have a Retention tag (e.g. keep, daily)."
+  description         = "All resource groups must have a Retention tag (e.g. donotdelete, monthly, daily)."
 
   parameters = jsonencode({
     tagName = {
