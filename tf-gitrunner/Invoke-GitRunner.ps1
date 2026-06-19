@@ -80,6 +80,38 @@ function Install-Git([string]$toolsDir) {
     Log "      git : $(git --version)"
 }
 
+function Install-Python([string]$toolsDir) {
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        Log "      python : $(python --version) (already available)"
+        return
+    }
+    Log "      Fetching Python 3.12 embeddable package..."
+    $version = "3.12.10"
+    $zipUrl  = "https://www.python.org/ftp/python/$version/python-$version-embed-amd64.zip"
+    $zipFile = Join-Path $toolsDir "python.zip"
+    $pyDir   = Join-Path $toolsDir "python"
+    Log "      Downloading python $version..."
+    (New-Object System.Net.WebClient).DownloadFile($zipUrl, $zipFile)
+    Expand-Archive -Path $zipFile -DestinationPath $pyDir -Force
+    Remove-Item $zipFile -Force
+
+    # Enable site-packages so pip-installed packages are importable
+    $pthFile = Get-ChildItem $pyDir -Filter "*._pth" | Select-Object -First 1
+    if ($pthFile) {
+        (Get-Content $pthFile.FullName) -replace "#import site", "import site" |
+            Set-Content $pthFile.FullName
+    }
+
+    # Bootstrap pip
+    $getPipPath = Join-Path $toolsDir "get-pip.py"
+    (New-Object System.Net.WebClient).DownloadFile("https://bootstrap.pypa.io/get-pip.py", $getPipPath)
+    $env:PATH = "$pyDir;$env:PATH"
+    python $getPipPath --no-warn-script-location --quiet
+    Remove-Item $getPipPath -Force
+
+    Log "      python : $(python --version)"
+}
+
 function Install-Node([string]$toolsDir) {
     if (Get-Command node -ErrorAction SilentlyContinue) {
         Log "      node : $(node --version) (already available)"
@@ -143,12 +175,7 @@ Install-Git $toolsDir
 
 switch ($ext) {
     ".js" { Install-Node $toolsDir }
-    ".py" {
-        if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-            throw "Python not found. Pre-install it on the Hybrid Runbook Worker or use a .ps1 script."
-        }
-        Log "      python : $(python --version)"
-    }
+    ".py" { Install-Python $toolsDir }
     ".sh" {
         if (-not (Get-Command bash -ErrorAction SilentlyContinue)) {
             throw "bash not found. Run on a Linux Hybrid Runbook Worker for .sh scripts."
@@ -207,6 +234,19 @@ if (-not (Test-Path $scriptPath)) {
     throw "Executable not found in repo at path: $Executable"
 }
 Log "      OK — $scriptPath"
+
+# ── 5b. Install Python dependencies if requirements.txt present ───────────────
+if ($ext -eq ".py") {
+    $reqFile = Join-Path $workDir "requirements.txt"
+    if (Test-Path $reqFile) {
+        Log "[5b/7] Installing Python dependencies..."
+        python -m pip install -r $reqFile --quiet --no-warn-script-location
+        if ($LASTEXITCODE -ne 0) { throw "pip install failed (exit $LASTEXITCODE)" }
+        Log "      OK — dependencies installed"
+    } else {
+        Log "[5b/7] No requirements.txt — skipping pip install"
+    }
+}
 
 # ── 6. Run the script ─────────────────────────────────────────────────────────
 Log "[6/7] Running script..."

@@ -85,6 +85,39 @@ resource "azurerm_automation_schedule" "daily_4am" {
   }
 }
 
+# --- Schedule: dota2analyse at 03:00 UTC (before webcentral at 04:00) --------
+
+resource "azurerm_automation_schedule" "daily_3am" {
+  name                    = "daily-3am"
+  resource_group_name     = azurerm_resource_group.gitrunner.name
+  automation_account_name = azurerm_automation_account.gitrunner.name
+  frequency               = "Day"
+  interval                = 1
+  timezone                = "UTC"
+  start_time              = formatdate("YYYY-MM-DD'T'03:00:00+00:00", timeadd(timestamp(), "24h"))
+  description             = "Runs dota2 analysis daily at 03:00 UTC"
+
+  lifecycle {
+    ignore_changes = [start_time]
+  }
+}
+
+# --- Link runbook to dota2 schedule ------------------------------------------
+
+resource "azurerm_automation_job_schedule" "dota2_daily" {
+  resource_group_name     = azurerm_resource_group.gitrunner.name
+  automation_account_name = azurerm_automation_account.gitrunner.name
+  runbook_name            = azurerm_automation_runbook.gitrunner.name
+  schedule_name           = azurerm_automation_schedule.daily_3am.name
+
+  parameters = {
+    githubrepository = "https://github.com/nologos/dota2analyse"
+    executable       = "run.py"
+    branch           = "main"
+    keyvaultname     = data.azurerm_key_vault.main.name
+  }
+}
+
 # --- Link runbook to schedule with webcentral parameters ---------------------
 
 resource "azurerm_automation_job_schedule" "gitrunner_daily" {
